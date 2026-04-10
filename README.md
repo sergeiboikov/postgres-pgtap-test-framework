@@ -6,6 +6,9 @@ Tests are executed in Docker, and you can run them in:
 - `external` mode (against an existing DB)
 - `container` mode (against a local DB container)
 
+## Requirements
+- Docker Desktop
+
 ## Architecture
 
 ### Catalogs Structure
