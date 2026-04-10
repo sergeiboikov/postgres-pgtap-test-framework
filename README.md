@@ -6,9 +6,6 @@ Tests are executed in Docker, and you can run them in:
 - `external` mode (against an existing DB)
 - `container` mode (against a local DB container)
 
-## Requirements
-- Docker Desktop
-
 ## Architecture
 
 ### Catalogs Structure
@@ -53,9 +50,9 @@ Use `start.sh` as the single entrypoint:
 
 Options:
 
-- `--mode=external|container` (required)
+- `--mode=external|container` (required) - run tests against external database or database in container
 - `--with-coverage` - run tests with coverage output in Piggly
-- `--skip-db-update` - skip Liquibase update
+- `--skip-db-update` - skip Liquibase update database before testing
 - `--help`
 
 ## Container Database Mode
@@ -88,7 +85,7 @@ When `unit-test-db` is running, PostgreSQL is exposed on host port `5435`:
 
 1. wait until PostgreSQL is ready
 2. run pgTAP tests using `pg_prove`
-3. (coverage mode) generate Piggly report and `piggly/sonar/coverage.xml`
+3. generate Piggly report and `piggly/sonar/coverage.xml`
 
 ## SonarQube Integration
 
