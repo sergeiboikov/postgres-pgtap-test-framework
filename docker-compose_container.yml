@@ -1,0 +1,54 @@
+services:
+  unit-test-db:
+    container_name: unit-test-db
+    image: boikovsa/gildedrose-db:p104.0
+    environment:
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: ${DB_NAME}
+    ports:
+      - "5435:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d ${DB_NAME} || exit 1"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+      start_period: 5s
+  
+  unit-test-liquibase:
+    container_name: unit-test-liquibase
+    image: liquibase/liquibase:4.30
+    depends_on:
+      unit-test-db:
+        condition: service_healthy
+    environment:
+      LB_URL: jdbc:postgresql://unit-test-db:5432/${DB_NAME}
+      LB_USER: ${DB_USER}
+      LB_PASSWORD: ${DB_PASSWORD}
+      LOG_FILE: ${LOG_FILE:-/liquibase/logs/liquibase_log.txt}
+    volumes:
+      - ./scripts/run_liquibase.sh:/liquibase/run_liquibase.sh
+      - ./logs:/liquibase/logs
+      # project lib
+      - type: bind
+        source: /${LB_PRJ_LIB_PATH}
+        target: ${LB_PRJ_LIB_TARGET}
+        read_only: false
+    entrypoint: ["/bin/bash", "/liquibase/run_liquibase.sh"]
+
+  unit-test-source:
+    container_name: unit-test-source
+    image: boikovsa/nsd-unit-test:latest
+    depends_on:
+      unit-test-liquibase:
+        condition: service_completed_successfully
+    environment:
+      PGPASSWORD: ${DB_PASSWORD}
+      PG_HOST: unit-test-db
+      PG_PORT: 5432
+      PG_NAME: ${DB_NAME}
+      PG_USER: ${DB_USER}
+    volumes:
+      - ./source:/source
+      - ./logs:/logs
+      - ./piggly:/piggly
