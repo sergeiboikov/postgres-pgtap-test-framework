@@ -1,0 +1,22 @@
+# Piggly coverage tool
+**/piggly/cache/
+**/piggly/reports/
+**/piggly/sonar/
+
+# Logs
+logs/*
+*.log
+
+# Docker
+.dockerignore
+
+# IDE
+.vscode\
+*~
+
+*.code-workspace
+*.env
+container.env
+external.env
+*.gem
+.gitlab_worktrees/

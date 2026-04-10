@@ -1,0 +1,33 @@
+services:
+
+  unit-test-liquibase:
+    container_name: unit-test-liquibase
+    image: liquibase/liquibase:4.30
+    environment:
+      LB_URL: jdbc:postgresql://${DB_HOST}:${DB_PORT}/${DB_NAME}
+      LB_USER: ${DB_USER}
+      LB_PASSWORD: ${DB_PASSWORD}
+      LOG_FILE: ${LOG_FILE:-/liquibase/logs/liquibase_log.txt}
+    volumes:
+      - ./scripts/run_liquibase.sh:/liquibase/run_liquibase.sh
+      - ./logs:/liquibase/logs
+      # project lib
+      - type: bind
+        source: /${LB_PRJ_LIB_PATH}
+        target: ${LB_PRJ_LIB_TARGET}
+        read_only: false
+    entrypoint: ["/bin/bash", "/liquibase/run_liquibase.sh"]
+
+  unit-test-source:
+    container_name: unit-test-source
+    image: boikovsa/nsd-unit-test:latest
+    environment:
+      PG_HOST: ${DB_HOST}
+      PG_PORT: ${DB_PORT}
+      PG_NAME: ${DB_NAME}
+      PG_USER: ${DB_USER}
+      PGPASSWORD: ${DB_PASSWORD}
+    volumes:
+      - ./source:/source
+      - ./logs:/logs
+      - ./piggly:/piggly

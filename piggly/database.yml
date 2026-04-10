@@ -1,0 +1,7 @@
+piggly:
+  adapter: postgresql
+  database: <%= ENV['PG_NAME'] %>
+  username: <%= ENV['PG_USER'] %>
+  password: <%= ENV['PGPASSWORD'] %>
+  host: <%= ENV['PG_HOST'] %>
+  port: <%= ENV['PG_PORT'] %>
