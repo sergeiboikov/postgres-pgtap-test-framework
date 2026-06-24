@@ -4,12 +4,11 @@ set -euo pipefail
 print_usage() {
   cat <<'EOF'
 Usage:
-  ./start.sh --mode=container|external [--hard-reset-db] [--skip-db-update] [--with-coverage] [--unit-tests=test1.sql,test2.sql]
+  ./start.sh --mode=container|external [--skip-db-update] [--with-coverage] [--unit-tests=test1.sql,test2.sql]
   ./start.sh --help
 
 Options:
   --mode=container|external   Test execution mode (required).
-  --hard-reset-db             Recreate DB from release branch before tests (container mode only).
   --skip-db-update            Skip Liquibase DB update from the current branch before tests.
   --with-coverage             Run tests with coverage. Not used together with --unit-tests.
   --unit-tests=LIST           Comma-separated list of unit test files to run. If not specified, all *.sql files are executed. Not used together with --with-coverage.
@@ -35,7 +34,6 @@ run_script_from_scripts_dir() {
 }
 
 mode=""
-hard_reset_db=false
 with_coverage=false
 skip_db_update=false
 unit_tests=""
@@ -47,9 +45,6 @@ for arg in "$@"; do
       ;;
     --mode=external)
       mode="external"
-      ;;
-    --hard-reset-db)
-      hard_reset_db=true
       ;;
     --with-coverage)
       with_coverage=true
@@ -78,11 +73,6 @@ if [ -z "$mode" ]; then
   exit 1
 fi
 
-if [ "$mode" = "external" ] && [ "$hard_reset_db" = true ]; then
-  echo "--hard-reset-db is supported only with --mode=container" >&2
-  exit 1
-fi
-
 if [ -n "$unit_tests" ] && [ "$with_coverage" = true ]; then
   echo "--unit-tests is not used together with --with-coverage" >&2
   print_usage >&2
@@ -93,7 +83,6 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
 SCRIPTS_DIR="$SCRIPT_DIR/scripts"
 container_script="$SCRIPTS_DIR/test_process_container.sh"
 external_script="$SCRIPTS_DIR/test_process_external.sh"
-reset_db_script="$SCRIPTS_DIR/reset_db_container.sh"
 
 case "$mode" in
   external)
@@ -113,20 +102,6 @@ case "$mode" in
     ;;
   container)
     require_file "$container_script"
-    if [ "$hard_reset_db" = true ]; then
-      require_file "$reset_db_script"
-      echo "Hard DB reset requested: syncing DB projects before tests..."
-      if ! reset_db_exports="$(
-        cd "$SCRIPTS_DIR"
-        bash "./reset_db_container.sh"
-      )"; then
-        echo "Hard DB reset failed: Liquibase update did not complete. Stopping start process." >&2
-        exit 1
-      fi
-      if [ -n "$reset_db_exports" ]; then
-        eval "$reset_db_exports"
-      fi
-    fi
     echo "Running tests in container mode..."
     container_args=()
     if [ "$skip_db_update" = true ]; then
