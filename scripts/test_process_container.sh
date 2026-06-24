@@ -81,7 +81,7 @@ else
 fi
 export LOG_FILE="/liquibase/logs/update_db_log.txt"
 
-echo "Start test process (container mode, project=$COMPOSE_PROJECT_NAME)..."
+echo "Start test process (container mode)..."
 container_compose up -d --force-recreate unit-test-db
 container_wait_db_healthy
 

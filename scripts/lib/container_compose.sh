@@ -42,9 +42,6 @@ container_load_env() {
   source "$ENV_FILE"
   set +a
 
-  : "${COMPOSE_PROJECT_NAME:?COMPOSE_PROJECT_NAME is required in env file}"
-  : "${DB_HOST_PORT:?DB_HOST_PORT is required in env file}"
-
   project_env_absolutize_container_bind_paths
 }
 
@@ -52,7 +49,6 @@ container_compose() {
   (
     cd "$UNIT_TEST_ROOT" || exit 1
     MSYS_NO_PATHCONV=1 MSYS2_ARG_CONV_EXCL='*' docker compose \
-      -p "$COMPOSE_PROJECT_NAME" \
       -f "$COMPOSE_FILE_NAME" \
       --env-file "$COMPOSE_ENV_FILE" \
       "$@"

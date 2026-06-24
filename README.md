@@ -55,6 +55,8 @@ The repository ships a **Gilded Rose demo** so you can run tests immediately. Th
 
 ```text
 ROOT/
+├── docker/
+│   ├── Dockerfile                                  # Test runner image (pg_prove, Piggly)
 ├── lib/                                            # Liquibase project with helper functions for tests
 ├── logs/                                           # Test execution logs
 ├── piggly/
@@ -72,7 +74,6 @@ ROOT/
 ├── AGENTS.md                                       # Instructions for AI agents
 ├── docker-compose_external.yml                     # Tests against external DB
 ├── docker-compose_container.yml                    # Tests against local DB
-├── Dockerfile                                      # Test runner image (pg_prove, Piggly)
 ├── container.env(.example)                         # Environment for container mode
 ├── external.env(.example)                          # Environment for external mode
 └── start.sh                                        # Unified launcher

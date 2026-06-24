@@ -16,19 +16,24 @@ source "$SCRIPT_DIR/lib/project_env_common.sh"
 print_usage() {
   cat <<'EOF'
 Usage:
-  ./test_process_external.sh [--with-coverage] [--help]
+  ./test_process_external.sh [--with-coverage] [--unit-tests=test1.sql,test2.sql] [--help]
 
 Options:
-  --with-coverage   Run tests with coverage inside external mode.
+  --with-coverage   Run tests with coverage inside external mode. Not used together with --unit-tests.
+  --unit-tests=LIST Comma-separated list of unit test files to run. Not used together with --with-coverage.
   --help, -h        Show this help message.
 EOF
 }
 
 with_coverage=false
+unit_tests=""
 for arg in "$@"; do
   case "$arg" in
     --with-coverage)
       with_coverage=true
+      ;;
+    --unit-tests=*)
+      unit_tests="${arg#--unit-tests=}"
       ;;
     --help|-h)
       print_usage
@@ -41,6 +46,12 @@ for arg in "$@"; do
       ;;
   esac
 done
+
+if [ -n "$unit_tests" ] && [ "$with_coverage" = true ]; then
+  echo "--unit-tests is not used together with --with-coverage" >&2
+  print_usage >&2
+  exit 1
+fi
 
 if [ -f "$SCRIPT_DIR/../external.env" ]; then
   set -a
@@ -61,7 +72,11 @@ MSYS_NO_PATHCONV=1 MSYS2_ARG_CONV_EXCL='*' docker compose -f "$SCRIPT_DIR/../doc
 if [ "$with_coverage" = true ]; then
   MSYS_NO_PATHCONV=1 MSYS2_ARG_CONV_EXCL='*' docker compose -f "$SCRIPT_DIR/../docker-compose_external.yml" run --rm --no-deps unit-test-source sh "../source/run_all_tests_with_coverage.sh"
 else
-  MSYS_NO_PATHCONV=1 MSYS2_ARG_CONV_EXCL='*' docker compose -f "$SCRIPT_DIR/../docker-compose_external.yml" run --rm --no-deps unit-test-source sh "../source/run_all_tests.sh"
+  test_args=()
+  if [ -n "$unit_tests" ]; then
+    test_args+=("--unit-tests=$unit_tests")
+  fi
+  MSYS_NO_PATHCONV=1 MSYS2_ARG_CONV_EXCL='*' docker compose -f "$SCRIPT_DIR/../docker-compose_external.yml" run --rm --no-deps unit-test-source sh "../source/run_all_tests.sh" "${test_args[@]}"
 fi
 
 echo "Test process completed."
