@@ -10,6 +10,9 @@ Tests are executed in Docker, and you can run them in:
 
 The repository ships a **Gilded Rose demo** so you can run tests immediately. The framework itself (`start.sh`, `scripts/`, `lib/`, `source/`, Piggly) is reusable for your own schema and tests.
 
+## Architecture
+![Logical_diagram](<images/Logical_diagram.svg> "Logical diagramm for the Framework")
+
 ## Quick Start (Container Mode)
 
 ### Prerequisites
@@ -64,6 +67,9 @@ ROOT/
 │   ├── reports/                                    # HTML coverage report
 │   └── sonar/coverage.xml                          # Sonar-compatible coverage report
 ├── scripts/
+│   ├── lib/                                        # Shared bash library for test runners
+│   │   ├── project_env_common.sh                   # LB_PRJ_* path parsing, validation, and normalization
+│   │   └── container_compose.sh                    # Docker Compose helpers for container mode
 │   ├── test_process_external.sh                    # External mode runner
 │   ├── test_process_container.sh                   # Container mode runner
 │   └── run_liquibase.sh                            # Liquibase update helper
@@ -79,27 +85,46 @@ ROOT/
 └── start.sh                                        # Unified launcher
 ```
 
+### Environment Variables
+
+Copy `container.env.example` or `external.env.example` and fill in the required values. Scripts validate these at startup via `scripts/lib/project_env_common.sh`.
+
+**Container mode** (`container.env`):
+
+| Variable | Required | Description |
+|----------|----------|-------------|
+| `DB_NAME` | yes | PostgreSQL database name |
+| `DB_USER` | yes | PostgreSQL user |
+| `DB_PASSWORD` | yes | PostgreSQL password |
+| `LB_PRJ_LIB_PATH` | yes | Absolute host path to the `lib/` directory (Liquibase bind mount) |
+| `LB_PRJ_LIB_TARGET` | yes | Container mount target for `lib/` (default: `/liquibase/projects/lib`) |
+| `UPDATE_PROJECT_VARS` | yes | Comma-separated list of `LB_PRJ_*_PATH` variables to apply (e.g. `LB_PRJ_LIB_PATH`) |
+| `LOG_DIR` | no | Host path for log output; defaults to `logs/` when unset |
+
+**External mode** (`external.env`):
+
+| Variable | Required | Description |
+|----------|----------|-------------|
+| `DB_HOST` | yes | PostgreSQL host |
+| `DB_PORT` | yes | PostgreSQL port |
+| `DB_NAME` | yes | PostgreSQL database name |
+| `DB_USER` | yes | PostgreSQL user |
+| `DB_PASSWORD` | yes | PostgreSQL password |
+| `LB_PRJ_LIB_PATH` | yes | Absolute host path to the `lib/` directory (Liquibase bind mount) |
+| `LB_PRJ_LIB_TARGET` | yes | Container mount target for `lib/` (default: `/liquibase/projects/lib`) |
+| `UPDATE_PROJECT_VARS` | yes | Comma-separated list of `LB_PRJ_*_PATH` variables to apply (e.g. `LB_PRJ_LIB_PATH`) |
+
+On Windows with Git Bash, use an absolute path for `LB_PRJ_LIB_PATH` (e.g. `d/GitHub/postgres-pgtap-test-framework/lib` or `D:/GitHub/postgres-pgtap-test-framework/lib`). See [Cross-platform paths](#cross-platform-paths) for details.
+
 ## Requirements
 
 - Docker and Docker Compose
-- For `container` mode: `container.env` (copy from `container.env.example`)
-- For `external` mode: configured `external.env` with your DB connection details
+- For `container` mode: `container.env` (copy from `container.env.example`; see [Environment Variables](#environment-variables))
+- For `external` mode: `external.env` with DB connection details (see [Environment Variables](#environment-variables))
 
 ## Cross-platform paths
 
-Liquibase bind-mounts the `lib/` folder into the update container. Set `LB_PRJ_LIB_PATH` to the **absolute host path** of the `lib/` directory.
-
-If `LB_PRJ_LIB_PATH` is omitted, test scripts derive it automatically from the repository root.
-
-Examples when you need to set it manually:
-
-| Platform | Example `LB_PRJ_LIB_PATH` |
-|----------|---------------------------|
-| Windows (Docker Desktop) | `d/GitHub/postgres-pgtap-test-framework/lib` |
-| Linux | `home/user/postgres-pgtap-test-framework/lib` |
-| macOS | `Users/user/postgres-pgtap-test-framework/lib` |
-
-Do not change `LB_PRJ_LIB_TARGET` (fixed mount target inside the Liquibase container).
+Liquibase bind-mounts the `lib/` folder into the update container. Set `LB_PRJ_LIB_PATH` to the **absolute host path** of the `lib/` directory. The shared library in `scripts/lib/` normalizes Git Bash and Windows paths before Docker Compose runs.
 
 ## Docker Images
 
@@ -156,7 +181,7 @@ Uses `docker-compose_external.yml`:
 - runs Liquibase update via `unit-test-liquibase` against external database
 - runs tests in `unit-test-source`
 
-Configure `external.env` with `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, and `DB_PASSWORD`.
+Configure `external.env` (see [Environment Variables](#environment-variables)).
 
 ## Connecting from DBeaver
 
