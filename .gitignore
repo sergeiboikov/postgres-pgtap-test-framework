@@ -11,7 +11,8 @@ logs/*
 .dockerignore
 
 # IDE
-.vscode\
+.vscode/
+.DS_Store
 *~
 
 *.code-workspace

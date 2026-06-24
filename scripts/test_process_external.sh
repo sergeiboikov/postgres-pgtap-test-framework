@@ -3,12 +3,15 @@
 # The script:
 # 1) parses CLI flags,
 # 2) loads variables from external.env when present,
-# 3) runs Liquibase update (unless skipped) and then runs tests,
-# 4) optionally enables coverage run.
+# 3) validates LB_PRJ_*_PATH project variables from UPDATE_PROJECT_VARS in env,
+# 4) runs Liquibase update (unless skipped) and then runs tests.
 #
 # Expected output:
 # - stdout/stderr: test runner logs (with or without coverage).
 set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
+source "$SCRIPT_DIR/lib/project_env_common.sh"
 
 print_usage() {
   cat <<'EOF'
@@ -17,7 +20,7 @@ Usage:
 
 Options:
   --with-coverage   Run tests with coverage inside external mode.
-  --skip-db-update  Skip Liquibase DB update step from the current branch.
+  --skip-db-update  Skip Liquibase DB update from the current branch before tests.
   --help, -h        Show this help message.
 EOF
 }
@@ -44,52 +47,29 @@ for arg in "$@"; do
   esac
 done
 
-if [ -f ../external.env ]; then
+if [ -f "$SCRIPT_DIR/../external.env" ]; then
   set -a
-  source ../external.env
+  source "$SCRIPT_DIR/../external.env"
   set +a
 fi
 
-# Subset of DB projects that must be updated before tests.
-# Keep here only projects required for the current test run.
-UPDATE_PROJECT_VARS=(
-  LB_PRJ_LIB_PATH
-)
-
-if [ "${#UPDATE_PROJECT_VARS[@]}" -eq 0 ]; then
-  echo "UPDATE_PROJECT_VARS is empty. Define at least one LB_PRJ_<PROJECT_NAME>_PATH variable."
-  exit 1
-fi
+update_prj_vars=()
+project_env_parse_list UPDATE_PROJECT_VARS update_prj_vars
+project_env_absolutize_path_vars update_prj_vars
 
 selected_project_dirs=()
-for var_name in "${UPDATE_PROJECT_VARS[@]}"; do
-  if [[ ! "$var_name" =~ ^LB_PRJ_[A-Za-z0-9_]+_PATH$ ]]; then
-    echo "Invalid project variable name in UPDATE_PROJECT_VARS: $var_name"
-    exit 1
-  fi
-  if [ -z "${!var_name:-}" ]; then
-    echo "Required variable is empty or undefined: $var_name"
-    exit 1
-  fi
-  target_var_name="${var_name%_PATH}_TARGET"
-  project_dir="${!target_var_name:-}"
-  if [ -z "$project_dir" ]; then
-    echo "Required variable is empty or undefined: $target_var_name"
-    exit 1
-  fi
-  selected_project_dirs+=("$project_dir")
-done
+project_env_collect_targets update_prj_vars selected_project_dirs UPDATE_PROJECT_VARS
 
 liquibase_args=("${selected_project_dirs[@]}")
 if [ "$skip_db_update" = true ]; then
   liquibase_args+=("--skip-db-update")
 fi
-LOG_FILE="/liquibase/logs/update_db_log.txt" MSYS_NO_PATHCONV=1 MSYS2_ARG_CONV_EXCL='*' docker compose -f ../docker-compose_external.yml run --rm --no-deps unit-test-liquibase "${liquibase_args[@]}"
+MSYS_NO_PATHCONV=1 MSYS2_ARG_CONV_EXCL='*' docker compose -f "$SCRIPT_DIR/../docker-compose_external.yml" run --rm --no-deps unit-test-liquibase "${liquibase_args[@]}"
 
 if [ "$with_coverage" = true ]; then
-  MSYS_NO_PATHCONV=1 MSYS2_ARG_CONV_EXCL='*' docker compose -f ../docker-compose_external.yml run --rm --no-deps unit-test-source sh "../source/run_all_tests_with_coverage.sh"
+  MSYS_NO_PATHCONV=1 MSYS2_ARG_CONV_EXCL='*' docker compose -f "$SCRIPT_DIR/../docker-compose_external.yml" run --rm --no-deps unit-test-source sh "../source/run_all_tests_with_coverage.sh"
 else
-  MSYS_NO_PATHCONV=1 MSYS2_ARG_CONV_EXCL='*' docker compose -f ../docker-compose_external.yml run --rm --no-deps unit-test-source sh "../source/run_all_tests.sh"
+  MSYS_NO_PATHCONV=1 MSYS2_ARG_CONV_EXCL='*' docker compose -f "$SCRIPT_DIR/../docker-compose_external.yml" run --rm --no-deps unit-test-source sh "../source/run_all_tests.sh"
 fi
 
-echo "Process completed."
+echo "Test process completed."

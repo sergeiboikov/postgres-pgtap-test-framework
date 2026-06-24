@@ -3,17 +3,17 @@ begin;
 select plan(1);
 
 ------------------------------------------------------------------------------------------------------------------------
--- TS-001: Item quality never goes below 0
+-- TS-001: Item quality never exceeds 50
 ------------------------------------------------------------------------------------------------------------------------
--- Preconditions: Item quality starts at 0 before update_quality().
+-- Preconditions: Item quality starts at maximum allowed value (50).
 -- Expected results:
---   TS-001: Quality remains at 0 and never becomes negative.
+--   TS-001: Quality remains 50 after update_quality().
 ------------------------------------------------------------------------------------------------------------------------
 
 ------------------------------------------------------------------------------------------------------------------------
 -- Data preparation
 ------------------------------------------------------------------------------------------------------------------------
-select u_lab.put_item('nonnegative', 5, 0);
+select u_lab.put_item('Aged Brie', 5, 50);
 
 ------------------------------------------------------------------------------------------------------------------------
 -- Test execution
@@ -21,9 +21,9 @@ select u_lab.put_item('nonnegative', 5, 0);
 select lab.update_quality();
 
 select is(
-    (select quality::int from lab.item limit 1),
-    0,
-    'quality never goes below 0'
+    (select quality::int from lab.item where name = 'Aged Brie'),
+    50,
+    'quality never exceeds 50'
 );
 
 ------------------------------------------------------------------------------------------------------------------------

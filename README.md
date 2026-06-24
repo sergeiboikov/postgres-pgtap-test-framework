@@ -1,10 +1,53 @@
 # Framework for PostgreSQL Database Unit Testing
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 This project runs PostgreSQL unit tests based on **pgTAP** and generates code coverage using **Piggly**.
 Tests are executed in Docker, and you can run them in:
 
-- `external` mode (against an existing DB)
 - `container` mode (against a local DB container)
+- `external` mode (against an existing DB)
+
+The repository ships a **Gilded Rose demo** so you can run tests immediately. The framework itself (`start.sh`, `scripts/`, `lib/`, `source/`, Piggly) is reusable for your own schema and tests.
+
+## Quick Start (Container Mode)
+
+### Prerequisites
+
+- Docker and Docker Compose
+- Git Bash on Windows (recommended) or any POSIX shell on Linux/macOS
+
+### Run the demo
+
+1. Copy the environment file:
+
+   ```bash
+   cp container.env.example container.env
+   ```
+
+2. Run tests with Piggly coverage:
+
+   ```bash
+   ./start.sh --mode=container --with-coverage
+   ```
+
+   Open `piggly/reports/index.html` after a successful run.
+
+### Demo vs framework
+
+| Demo (Gilded Rose) | Framework (reusable) |
+|--------------------|----------------------|
+| `boikovsa/gildedrose-db:p104.0` database image | `start.sh`, `scripts/`, Docker Compose files |
+| `lab.update_quality()` function under test | `source/functions/` layout and pgTAP runners |
+| 3 sample tests in `source/functions/lab/update_quality/` | `RULES.md` test authoring conventions |
+| `u_lab` helper schema in `lib/` | Liquibase project in `lib/` for test helpers |
+
+### Adapt for your project
+
+1. Point `external.env` or `container.env` at your database credentials.
+2. Replace or extend the demo DB image in `docker-compose_container.yml` (container mode).
+3. Add helper functions under `lib/functions/` and register them in `lib/changes.xml`.
+4. Add tests under `source/functions/<schema>/<function_name>/`.
 
 ## Architecture
 
@@ -26,19 +69,62 @@ ROOT/
 │   ├── functions/
 │   ├── run_all_tests.sh
 │   └── run_all_tests_with_coverage.sh
+├── AGENTS.md                                       # Instructions for AI agents
 ├── docker-compose_external.yml                     # Tests against external DB
 ├── docker-compose_container.yml                    # Tests against local DB
+├── Dockerfile                                      # Test runner image (pg_prove, Piggly)
 ├── container.env(.example)                         # Environment for container mode
 ├── external.env(.example)                          # Environment for external mode
-├── AGENTS.md                                       # Instructions for AI agents
 └── start.sh                                        # Unified launcher
 ```
 
 ## Requirements
 
 - Docker and Docker Compose
-- For `external` mode: configured `external.env`
-- For `container` mode: configured `container.env`
+- For `container` mode: `container.env` (copy from `container.env.example`)
+- For `external` mode: configured `external.env` with your DB connection details
+
+## Cross-platform paths
+
+Liquibase bind-mounts the `lib/` folder into the update container. Set `LB_PRJ_LIB_PATH` to the **absolute host path** of the `lib/` directory.
+
+If `LB_PRJ_LIB_PATH` is omitted, test scripts derive it automatically from the repository root.
+
+Examples when you need to set it manually:
+
+| Platform | Example `LB_PRJ_LIB_PATH` |
+|----------|---------------------------|
+| Windows (Docker Desktop) | `d/GitHub/postgres-pgtap-test-framework/lib` |
+| Linux | `home/user/postgres-pgtap-test-framework/lib` |
+| macOS | `Users/user/postgres-pgtap-test-framework/lib` |
+
+Do not change `LB_PRJ_LIB_TARGET` (fixed mount target inside the Liquibase container).
+
+## Docker Images
+
+| Image | Purpose | Source |
+|-------|---------|--------|
+| `boikovsa/postgres-pgtap-test-runner` | Test runner (pg_prove, Piggly) | Pull from Docker Hub or build locally |
+| `boikovsa/gildedrose-db:p104.0` | Demo PostgreSQL database (container mode) | Docker Hub |
+| `liquibase/liquibase:4.30` | Applies `lib/` changesets | Docker Hub |
+
+Build the test runner locally (Docker Compose also builds it automatically when missing):
+
+```bash
+docker build -t boikovsa/postgres-pgtap-test-runner:latest -f docker/Dockerfile .
+```
+
+Or let Compose build on first run:
+
+```bash
+docker compose -f docker-compose_container.yml build unit-test-source
+```
+
+Publish (maintainers):
+
+```bash
+docker push boikovsa/postgres-pgtap-test-runner:latest
+```
 
 ## Unified Launcher (Recommended)
 
@@ -66,8 +152,11 @@ Uses `docker-compose_container.yml`:
 ## External Database Mode
 
 Uses `docker-compose_external.yml`:
+
 - runs Liquibase update via `unit-test-liquibase` against external database
 - runs tests in `unit-test-source`
+
+Configure `external.env` with `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, and `DB_PASSWORD`.
 
 ## Connecting from DBeaver
 
@@ -85,7 +174,7 @@ When `unit-test-db` is running, PostgreSQL is exposed on host port `5435`:
 
 1. wait until PostgreSQL is ready
 2. run pgTAP tests using `pg_prove`
-3. generate Piggly report and `piggly/sonar/coverage.xml`
+3. generate Piggly report and `piggly/sonar/coverage.xml` (coverage mode only)
 
 ## SonarQube Integration
 
@@ -101,3 +190,9 @@ docker run \
     -v "<absolute path to ROOT project folder>:/usr/src" \
     sonarsource/sonar-scanner-cli
 ```
+
+## Troubleshooting
+
+- **DB container not healthy:** check `docker logs unit-test-db`; ensure port `5435` is free.
+- **Liquibase bind mount failed:** verify `LB_PRJ_LIB_PATH` points to the `lib/` directory on the host.
+- **No tests found:** confirm SQL files live under `source/functions/<schema>/<function>/`.

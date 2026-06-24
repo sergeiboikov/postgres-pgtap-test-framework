@@ -3,7 +3,7 @@
 # The script:
 # 1) parses CLI flags,
 # 2) loads variables from container.env,
-# 3) validates configured LB_PRJ_<PROJECT_NAME>_PATH project variables,
+# 3) validates LB_PRJ_*_PATH project variables from UPDATE_PROJECT_VARS in env,
 # 4) starts and health-checks unit-test-db container,
 # 5) runs Liquibase update (unless skipped) and then runs tests.
 #
@@ -11,27 +11,42 @@
 # - stdout/stderr: DB startup, Liquibase, and test execution logs.
 set -euo pipefail
 
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
+
+source "$SCRIPT_DIR/lib/project_env_common.sh"
+source "$SCRIPT_DIR/lib/container_compose.sh"
+
 print_usage() {
   cat <<'EOF'
 Usage:
-  ./test_process_container.sh [--with-coverage] [--skip-db-update] [--help]
+  ./test_process_container.sh [--env-file=PATH] [--with-coverage] [--skip-db-update] [--unit-tests=test1.sql,test2.sql] [--help]
 
 Options:
-  --with-coverage   Run tests with coverage inside container mode.
+  --env-file=PATH   Instance env file (repo root relative). Default: container.env if present.
+  --with-coverage   Run tests with coverage inside container mode. Not used together with --unit-tests.
   --skip-db-update  Skip Liquibase DB update step from the current branch.
+  --unit-tests=LIST Comma-separated list of unit test files to run. Not used together with --with-coverage.
   --help, -h        Show this help message.
 EOF
 }
 
+env_file_arg=""
 with_coverage=false
 skip_db_update=false
+unit_tests=""
 for arg in "$@"; do
   case "$arg" in
+    --env-file=*)
+      env_file_arg="${arg#--env-file=}"
+      ;;
     --with-coverage)
       with_coverage=true
       ;;
     --skip-db-update)
       skip_db_update=true
+      ;;
+    --unit-tests=*)
+      unit_tests="${arg#--unit-tests=}"
       ;;
     --help|-h)
       print_usage
@@ -45,64 +60,54 @@ for arg in "$@"; do
   esac
 done
 
-if [ -f ../container.env ]; then
-  set -a
-  source ../container.env
-  set +a
-fi
+container_init_paths
+container_resolve_env_file "$@"
+container_load_env
 
-# Subset of DB projects that must be updated before tests.
-# Keep here only projects required for the current test run.
-UPDATE_PROJECT_VARS=(
-  LB_PRJ_LIB_PATH
-)
-
-if [ "${#UPDATE_PROJECT_VARS[@]}" -eq 0 ]; then
-  echo "UPDATE_PROJECT_VARS is empty. Define at least one LB_PRJ_<PROJECT_NAME>_PATH variable."
-  exit 1
-fi
-
+update_prj_vars=()
+project_env_parse_list UPDATE_PROJECT_VARS update_prj_vars
 selected_project_dirs=()
-for var_name in "${UPDATE_PROJECT_VARS[@]}"; do
-  if [[ ! "$var_name" =~ ^LB_PRJ_[A-Za-z0-9_]+_PATH$ ]]; then
-    echo "Invalid project variable name in UPDATE_PROJECT_VARS: $var_name"
-    exit 1
-  fi
-  if [ -z "${!var_name:-}" ]; then
-    echo "Required variable is empty or undefined: $var_name"
-    exit 1
-  fi
-  target_var_name="${var_name%_PATH}_TARGET"
-  project_dir="${!target_var_name:-}"
-  if [ -z "$project_dir" ]; then
-    echo "Required variable is empty or undefined: $target_var_name"
-    exit 1
-  fi
-  selected_project_dirs+=("$project_dir")
-done
+project_env_collect_targets update_prj_vars selected_project_dirs UPDATE_PROJECT_VARS
 
-echo "Start test process (container mode)..."
-MSYS_NO_PATHCONV=1 MSYS2_ARG_CONV_EXCL='*' docker compose -f ../docker-compose_container.yml up -d --force-recreate unit-test-db
-for _ in {1..60}; do
-  db_health="$(MSYS_NO_PATHCONV=1 MSYS2_ARG_CONV_EXCL='*' docker inspect --format='{{if .State.Health}}{{.State.Health.Status}}{{else}}no-healthcheck{{end}}' unit-test-db 2>/dev/null || true)"
-  if [ "$db_health" = "healthy" ]; then
-    break
+# Create logs directory if doesn't exist
+if [ -n "${LOG_DIR:-}" ]; then
+  if [[ "$LOG_DIR" == /* ]]; then
+    # Unix absolute path (Linux/Mac)
+    LOG_DIR_ABS="$LOG_DIR"
+    mkdir -p "$LOG_DIR_ABS"
+  elif [[ "$LOG_DIR" =~ ^[a-zA-Z]:[/\\] ]]; then
+    # Windows absolute path (e.g., c:/path or c:\path)
+    cmd.exe //c "mkdir ${LOG_DIR//\//\\} 2>nul || ver >nul"
+  elif [[ "$LOG_DIR" =~ ^[a-zA-Z]/ ]]; then
+    # Git Bash Windows path (e.g., c/_NSD/GIT/...)
+    WIN_PATH="${LOG_DIR:0:1}:${LOG_DIR:1}"
+    cmd.exe //c "mkdir ${WIN_PATH//\//\\} 2>nul || ver >nul"
+  else
+    # Relative path
+    mkdir -p "$LOG_DIR"
   fi
-  sleep 1
-done
-if [ "${db_health:-}" != "healthy" ]; then
-  echo "DB container is not healthy. Current health: ${db_health:-unknown}"
-  exit 1
+else
+  mkdir -p logs
 fi
+export LOG_FILE="/liquibase/logs/update_db_log.txt"
+
+echo "Start test process (container mode, project=$COMPOSE_PROJECT_NAME)..."
+container_compose up -d --force-recreate unit-test-db
+container_wait_db_healthy
+
 liquibase_args=("${selected_project_dirs[@]}")
 if [ "$skip_db_update" = true ]; then
   liquibase_args+=("--skip-db-update")
 fi
-MSYS_NO_PATHCONV=1 MSYS2_ARG_CONV_EXCL='*' docker compose -f ../docker-compose_container.yml run --rm --no-deps unit-test-liquibase "${liquibase_args[@]}"
+container_compose run --rm --no-deps unit-test-liquibase "${liquibase_args[@]}"
 if [ "$with_coverage" = true ]; then
-  MSYS_NO_PATHCONV=1 MSYS2_ARG_CONV_EXCL='*' docker compose -f ../docker-compose_container.yml run --rm --no-deps unit-test-source sh "../source/run_all_tests_with_coverage.sh"
+  container_compose run --rm --no-deps unit-test-source sh "../source/run_all_tests_with_coverage.sh"
 else
-  MSYS_NO_PATHCONV=1 MSYS2_ARG_CONV_EXCL='*' docker compose -f ../docker-compose_container.yml run --rm --no-deps unit-test-source sh "../source/run_all_tests.sh"
+  test_args=()
+  if [ -n "$unit_tests" ]; then
+    test_args+=("--unit-tests=$unit_tests")
+  fi
+  container_compose run --rm --no-deps unit-test-source sh "../source/run_all_tests.sh" "${test_args[@]}"
 fi
 
-echo "Process completed."
+echo "Test process completed."

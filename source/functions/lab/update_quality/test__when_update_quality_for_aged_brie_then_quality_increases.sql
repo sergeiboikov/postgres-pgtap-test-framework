@@ -21,7 +21,7 @@ select u_lab.put_item('Aged Brie', 5, 10);
 select lab.update_quality();
 
 select is(
-    (select quality::int from lab.item limit 1),
+    (select quality::int from lab.item where name = 'Aged Brie'),
     11,
     'Aged Brie quality increases with age'
 );
