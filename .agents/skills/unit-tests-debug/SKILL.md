@@ -53,7 +53,7 @@ Capture the procedure and the list of unit tests that are failing.
 Run tests by passing the list as the `--unit-tests` argument:
 
 ```bash
-bash "./start.sh" --mode=container --skip-db-update --unit-tests=<test_list>
+bash "./start.sh" --mode=container --unit-tests=<test_list>
 ```
 
 Where:
@@ -103,7 +103,7 @@ Based on log analysis and gathered context:
 Run tests by passing the list as the `--unit-tests` argument:
 
 ```bash
-bash "./start.sh" --mode=container --skip-db-update --unit-tests=<test_list>
+bash "./start.sh" --mode=container --unit-tests=<test_list>
 ```
 Where:
 - `<test_list>` — list of tests in this format:

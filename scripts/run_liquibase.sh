@@ -1,11 +1,10 @@
 #!/bin/bash
 # Runs Liquibase update for provided project directories.
 # The script:
-# 1) parses optional --skip-db-update flag,
-# 2) resolves DB_IMAGE_VERSION to db semantic version for params.xml,
-# 3) temporarily updates __VERSION__ placeholders in params.xml files,
-# 4) executes Liquibase update per project and writes logs to liquibase_log.txt,
-# 5) restores original params.xml files on exit.
+# 1) resolves DB_IMAGE_VERSION to db semantic version for params.xml,
+# 2) temporarily updates __VERSION__ placeholders in params.xml files,
+# 3) executes Liquibase update per project and writes logs to liquibase_log.txt,
+# 4) restores original params.xml files on exit.
 #
 # Expected output:
 # - stdout/stderr: progress logs and Liquibase execution output.
@@ -31,25 +30,7 @@ restore_params_files() {
 }
 trap restore_params_files EXIT
 
-skip_db_update=false
-project_dirs=()
-for arg in "$@"; do
-  case "$arg" in
-    --skip-db-update)
-      skip_db_update=true
-      ;;
-    *)
-      project_dirs+=("$arg")
-      ;;
-  esac
-done
-
-if [ "$skip_db_update" = true ]; then
-  echo "Received --skip-db-update. Skip Liquibase update." | tee -a "$LOG_FILE"
-  exit 0
-fi
-
-for project_dir in "${project_dirs[@]}"; do
+for project_dir in "$@"; do
     : "${DB_IMAGE_VERSION:?DB_IMAGE_VERSION is not set}"
 
     raw_version="${DB_IMAGE_VERSION#p}"

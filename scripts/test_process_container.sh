@@ -5,7 +5,7 @@
 # 2) loads variables from container.env,
 # 3) validates LB_PRJ_*_PATH project variables from UPDATE_PROJECT_VARS in env,
 # 4) starts and health-checks unit-test-db container,
-# 5) runs Liquibase update (unless skipped) and then runs tests.
+# 5) runs Liquibase update and then runs tests.
 #
 # Expected output:
 # - stdout/stderr: DB startup, Liquibase, and test execution logs.
@@ -19,26 +19,21 @@ source "$SCRIPT_DIR/lib/container_compose.sh"
 print_usage() {
   cat <<'EOF'
 Usage:
-  ./test_process_container.sh [--with-coverage] [--skip-db-update] [--unit-tests=test1.sql,test2.sql] [--help]
+  ./test_process_container.sh [--with-coverage] [--unit-tests=test1.sql,test2.sql] [--help]
 
 Options:
   --with-coverage   Run tests with coverage inside container mode. Not used together with --unit-tests.
-  --skip-db-update  Skip Liquibase DB update step from the current branch.
   --unit-tests=LIST Comma-separated list of unit test files to run. Not used together with --with-coverage.
   --help, -h        Show this help message.
 EOF
 }
 
 with_coverage=false
-skip_db_update=false
 unit_tests=""
 for arg in "$@"; do
   case "$arg" in
     --with-coverage)
       with_coverage=true
-      ;;
-    --skip-db-update)
-      skip_db_update=true
       ;;
     --unit-tests=*)
       unit_tests="${arg#--unit-tests=}"
@@ -91,9 +86,6 @@ container_compose up -d --force-recreate unit-test-db
 container_wait_db_healthy
 
 liquibase_args=("${selected_project_dirs[@]}")
-if [ "$skip_db_update" = true ]; then
-  liquibase_args+=("--skip-db-update")
-fi
 container_compose run --rm --no-deps unit-test-liquibase "${liquibase_args[@]}"
 if [ "$with_coverage" = true ]; then
   container_compose run --rm --no-deps unit-test-source sh "../source/run_all_tests_with_coverage.sh"

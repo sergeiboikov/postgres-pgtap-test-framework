@@ -4,12 +4,11 @@ set -euo pipefail
 print_usage() {
   cat <<'EOF'
 Usage:
-  ./start.sh --mode=container|external [--skip-db-update] [--with-coverage] [--unit-tests=test1.sql,test2.sql]
+  ./start.sh --mode=container|external [--with-coverage] [--unit-tests=test1.sql,test2.sql]
   ./start.sh --help
 
 Options:
   --mode=container|external   Test execution mode (required).
-  --skip-db-update            Skip Liquibase DB update from the current branch before tests.
   --with-coverage             Run tests with coverage. Not used together with --unit-tests.
   --unit-tests=LIST           Comma-separated list of unit test files to run. If not specified, all *.sql files are executed. Not used together with --with-coverage.
   --help, -h                  Show this help message.
@@ -35,7 +34,6 @@ run_script_from_scripts_dir() {
 
 mode=""
 with_coverage=false
-skip_db_update=false
 unit_tests=""
 
 for arg in "$@"; do
@@ -48,9 +46,6 @@ for arg in "$@"; do
       ;;
     --with-coverage)
       with_coverage=true
-      ;;
-    --skip-db-update)
-      skip_db_update=true
       ;;
     --unit-tests=*)
       unit_tests="${arg#--unit-tests=}"
@@ -89,9 +84,6 @@ case "$mode" in
     require_file "$external_script"
     echo "Running tests in external mode..."
     external_args=()
-    if [ "$skip_db_update" = true ]; then
-      external_args+=("--skip-db-update")
-    fi
     if [ "$with_coverage" = true ]; then
       external_args+=("--with-coverage")
     fi
@@ -104,9 +96,6 @@ case "$mode" in
     require_file "$container_script"
     echo "Running tests in container mode..."
     container_args=()
-    if [ "$skip_db_update" = true ]; then
-      container_args+=("--skip-db-update")
-    fi
     if [ -n "$unit_tests" ]; then
       container_args+=("--unit-tests=$unit_tests")
     fi

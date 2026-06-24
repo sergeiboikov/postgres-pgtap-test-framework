@@ -220,7 +220,7 @@ TEST_FILES=$(python ".agents/skills/unit-tests-orchestrate/scripts/agentic_loop.
 
 2. Run tests in container mode:
 ```bash
-bash "./start.sh" --mode=container --skip-db-update --unit-tests=$TEST_FILES
+bash "./start.sh" --mode=container --unit-tests=$TEST_FILES
 ```
 
 3. Launch a subagent with this prompt:

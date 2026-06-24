@@ -22,7 +22,7 @@ Use this skill when you need to:
 Run the coverage calculation script:
 
 ```bash
-bash "./start.sh" --mode=container --skip-db-update --with-coverage
+bash "./start.sh" --mode=container --with-coverage
 ```
 **Note:** The script takes a long time. Wait until it completes successfully: "Test process completed.". If the script exits with an error, stop the process.
 

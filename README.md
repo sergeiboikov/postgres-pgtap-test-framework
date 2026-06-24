@@ -131,14 +131,13 @@ docker push boikovsa/postgres-pgtap-test-runner:latest
 Use `start.sh` as the single entrypoint:
 
 ```bash
-./start.sh --mode=container|external [--skip-db-update] [--with-coverage]
+./start.sh --mode=container|external [--with-coverage]
 ```
 
 Options:
 
 - `--mode=external|container` (required) - run tests against external database or database in container
 - `--with-coverage` - run tests with coverage output in Piggly
-- `--skip-db-update` - skip Liquibase update database before testing
 - `--help`
 
 ## Container Database Mode
