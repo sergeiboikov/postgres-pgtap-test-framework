@@ -17,11 +17,11 @@ Use this skill when you need to:
 
 - When running pgTAP unit tests, follow the instructions in the [`Running unit tests`](README.md) section
 - Launch script: [`start.sh`](start.sh)
-- Before running the script, always run this command from the `unit_test` root:
+- Before running the script, always run this command from the repository root:
 ```bash
 bash "./start.sh" --help
 ``` 
 
 - Standard run artifacts:
   - `logs/trace.txt`
-  - `logs/failed_unit_tests.txt` (after running `get_failed_unit_tests.py`)
+  - `logs/failed_unit_tests.txt` (after running `scripts/logs/get_failed_unit_tests.py`)

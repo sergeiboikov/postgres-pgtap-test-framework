@@ -19,8 +19,8 @@ List of procedures to cover with unit tests.
 1. For each procedure, define test scenarios:
    - `test__when_<condition>_then_<result>`
    - at least one scenario per procedure
-2. Analyze existing unit tests for the procedure in `unit_test/source/packages`. Do not include scenarios that are already implemented in the plan.
-3. Return the plan as JSON compatible with the `agentic_loop_state.schema.json` schema:
+2. Analyze existing unit tests for the procedure in `source/functions/`. Do not include scenarios that are already implemented in the plan.
+3. Return the plan as JSON compatible with the `agentic_loop.schema.json` schema:
 ```json
 {
   "current_step": "PLAN",

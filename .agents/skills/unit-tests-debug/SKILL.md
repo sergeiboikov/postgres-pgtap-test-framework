@@ -83,7 +83,7 @@ When needed, use available tools to gather additional context:
 #### 4.2. Read Files
 - Review the source code of the procedure under test
 - Review source code of objects related to the procedure
-- Review existing helper functions in [`lib/packages/`](lib/packages/)
+- Review existing helper functions in [`lib/functions/`](lib/functions/)
 
 #### 4.3. Previous Iteration History
 - Check `iteration_history` in the input data

@@ -31,14 +31,18 @@ bash "./start.sh" --mode=container --with-coverage
 Run the script to list procedures with the lowest coverage:
 
 ```bash
-cd <root_folder>/scripts/reports && python get_least_coverage_procedures.py --lines-threshold=50 --line-coverage-threshold=10 --procedures-count=5
+cd scripts/reports && python get_least_coverage_procedures.py --lines-threshold=50 --line-coverage-threshold=10 --procedures-count=5
 ```
 
-The report will be saved to [`report_least_coverage_procedures.json`](<root_folder>/piggly/reports/report_least_coverage_procedures.json).
+The report will be saved to [`report_least_coverage_procedures.json`](piggly/reports/report_least_coverage_procedures.json).
 
 ### Step 4. Return Result
 
-Return the result from the JSON report in this format:
+Read the JSON report. Each entry contains `procedure_name` (Piggly dotted form, e.g. `lab.update_quality`), `lines`, and `line_coverage`.
+
+Convert `procedure_name` to the test folder path used elsewhere in this repo by replacing the first `.` with `/` (e.g. `lab.update_quality` → `lab/update_quality`).
+
+Return the result in this format:
 
 ```json
 {
@@ -53,6 +57,7 @@ Return the result from the JSON report in this format:
 ```
 
 **Example output:**
+
 ```json
 {
   "procedures": [
@@ -65,5 +70,8 @@ Return the result from the JSON report in this format:
 }
 ```
 
+For the orchestrator init step, pass only the folder paths (comma-separated) to `agentic_loop.py init --procedures=`, e.g. `lab/update_quality`.
+
 ## Notes
 - If the schema has fewer than 5 procedures, return all available procedures
+- If the user supplied explicit procedures, return them as folder paths (`schema/function_name`) without running coverage

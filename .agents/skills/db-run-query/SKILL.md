@@ -13,25 +13,31 @@ Use this skill when you need to:
 - Check database state after running tests
 - Inspect table structure or contents
 
+## Prerequisites
+
+- `unit-test-db` must be running (for example via `./start.sh --mode=container`)
+- Credentials come from `container.env` (defaults in `container.env.example`: user `gilded`, database `gilded_rose`)
+
 ## Steps
 
 1. Run the query with:
 
 ```bash
-bash -c "DOCKER_HOST=tcp://127.0.0.1:34543 docker exec -t unit-test-db psql -U cont_admin -d alamdbcont -c \"<SQL_QUERY>\""
+docker exec -t unit-test-db psql -U gilded -d gilded_rose -c "<SQL_QUERY>"
 ```
 
 Where:
 - `<SQL_QUERY>` — the SQL query to execute
+- Replace `gilded` / `gilded_rose` with `DB_USER` / `DB_NAME` from your `container.env` when they differ
 
 **Examples:**
 
 ```bash
 # Simple SELECT
-bash -c "DOCKER_HOST=tcp://127.0.0.1:34543 docker exec -t unit-test-db psql -U cont_admin -d alamdbcont -c \"SELECT COUNT(*) FROM public.t_table where mnemo = 'CASH';\""
+docker exec -t unit-test-db psql -U gilded -d gilded_rose -c "SELECT COUNT(*) FROM lab.item LIMIT 10;"
 
 # Get table structure
-bash -c "DOCKER_HOST=tcp://127.0.0.1:34543 docker exec -t unit-test-db psql -U cont_admin -d alamdbcont -c \"\d public.t_table\""
+docker exec -t unit-test-db psql -U gilded -d gilded_rose -c "\d lab.item"
 ```
 
 ## Constraints

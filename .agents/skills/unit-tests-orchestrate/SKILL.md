@@ -13,7 +13,7 @@ planning -> creation -> run -> debug.
 
 ## Principles
 
-- Loop state is stored in [`agentic_loop_state.json`](<root_folder>/logs/agentic_loop_state.json).
+- Loop state is stored in [`agentic_loop_state.json`](logs/agentic_loop_state.json).
 - Process procedures **one at a time**: for each, run CREATE -> DEBUG, then move to the next.
 - Do not advance to the next state machine step until the current step's actions are complete.
 
@@ -56,7 +56,7 @@ Use this script to manage state: [`scripts/agentic_loop.py`](.agents/skills/unit
 
 ### Step 1. INIT
 
-1. If [`agentic_loop_state.json`](<root_folder>/logs/agentic_loop_state.json) already exists, read it via `python ".agents/skills/unit-tests-orchestrate/scripts/agentic_loop.py" show` and continue from `current_step`.
+1. If [`agentic_loop_state.json`](logs/agentic_loop_state.json) already exists, read it via `python ".agents/skills/unit-tests-orchestrate/scripts/agentic_loop.py" show` and continue from `current_step`.
 
 2. Otherwise launch a subagent with this prompt:
 """
@@ -74,6 +74,8 @@ Output (required at the end of the response):
   ]
 }
 ```
+
+Use `procedure_name` values (folder paths like `schema/function_name`) when calling `init --procedures=`.
 """
 
 3. Wait for the subagent response and initialize state:
@@ -85,7 +87,7 @@ python ".agents/skills/unit-tests-orchestrate/scripts/agentic_loop.py" init --pr
 
 1. Get the procedure list (`procedures` parameter) for planning:
 ```bash
-python ".agents/skills/unit-tests-orchestrate/scripts/agentic_loop.py" show"
+python ".agents/skills/unit-tests-orchestrate/scripts/agentic_loop.py" show
 ```
 
 2. Launch a subagent with this prompt:

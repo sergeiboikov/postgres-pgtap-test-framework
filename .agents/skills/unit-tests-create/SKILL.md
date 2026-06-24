@@ -16,7 +16,7 @@ Use this skill when you need to:
 
 Step 1. Capture the procedure to test and the list of scenarios.
 Step 2. Review the unit test framework structure described in `README.md`.
-Step 3. Analyze existing unit tests for the procedure under test in `source/packages/`.
+Step 3. Analyze existing unit tests for the procedure under test in `source/functions/`.
 Step 4. Follow pgTAP unit test development rules described in `RULES.md`.
 Step 5. Gather information about the procedure under test, related tables, and data in those tables using the `db-run-query` skill.
 Step 6. Return the list of created files in this format:

@@ -23,12 +23,12 @@ DEFAULT_MAX_ITERATIONS = 5
 STATE_FILE_NAME = "agentic_loop_state.json"
 
 
-def unit_test_root() -> Path:
+def project_root() -> Path:
     return Path(__file__).resolve().parents[4]
 
 
 def state_file_path() -> Path:
-    return unit_test_root() / "logs" / STATE_FILE_NAME
+    return project_root() / "logs" / STATE_FILE_NAME
 
 
 def _empty_state() -> dict[str, Any]:
