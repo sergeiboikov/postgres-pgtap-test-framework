@@ -1,7 +1,7 @@
 #!/bin/bash
 # Resyncs DB container from clean git worktrees for DB_IMAGE_VERSION.
 # The script:
-# 1) resolves env file (--env-file or container.env),
+# 1) loads variables from container.env,
 # 2) iterates LB_PRJ_*_PATH variables from RESET_PROJECT_VARS in env,
 # 3) recreates detached worktrees from origin/$DB_IMAGE_VERSION,
 # 4) prints updated `export LB_PRJ_*_PATH=...` lines for caller `eval`,
@@ -17,7 +17,7 @@ source "$SCRIPT_DIR/lib/project_env_common.sh"
 source "$SCRIPT_DIR/lib/container_compose.sh"
 
 container_init_paths
-container_resolve_env_file "$@"
+container_resolve_env_file
 container_load_env
 
 prj_vars=()

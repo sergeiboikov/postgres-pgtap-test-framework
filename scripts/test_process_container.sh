@@ -19,10 +19,9 @@ source "$SCRIPT_DIR/lib/container_compose.sh"
 print_usage() {
   cat <<'EOF'
 Usage:
-  ./test_process_container.sh [--env-file=PATH] [--with-coverage] [--skip-db-update] [--unit-tests=test1.sql,test2.sql] [--help]
+  ./test_process_container.sh [--with-coverage] [--skip-db-update] [--unit-tests=test1.sql,test2.sql] [--help]
 
 Options:
-  --env-file=PATH   Instance env file (repo root relative). Default: container.env if present.
   --with-coverage   Run tests with coverage inside container mode. Not used together with --unit-tests.
   --skip-db-update  Skip Liquibase DB update step from the current branch.
   --unit-tests=LIST Comma-separated list of unit test files to run. Not used together with --with-coverage.
@@ -30,15 +29,11 @@ Options:
 EOF
 }
 
-env_file_arg=""
 with_coverage=false
 skip_db_update=false
 unit_tests=""
 for arg in "$@"; do
   case "$arg" in
-    --env-file=*)
-      env_file_arg="${arg#--env-file=}"
-      ;;
     --with-coverage)
       with_coverage=true
       ;;
@@ -61,7 +56,7 @@ for arg in "$@"; do
 done
 
 container_init_paths
-container_resolve_env_file "$@"
+container_resolve_env_file
 container_load_env
 
 update_prj_vars=()

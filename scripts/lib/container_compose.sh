@@ -14,29 +14,11 @@ container_init_paths() {
 }
 
 container_resolve_env_file() {
-  local env_file_arg=""
-  local arg
-  for arg in "$@"; do
-    case "$arg" in
-      --env-file=*)
-        env_file_arg="${arg#--env-file=}"
-        ;;
-    esac
-  done
-
-  if [ -n "$env_file_arg" ]; then
-    if [[ "$env_file_arg" = /* ]]; then
-      ENV_FILE="$env_file_arg"
-      COMPOSE_ENV_FILE="$(basename "$env_file_arg")"
-    else
-      COMPOSE_ENV_FILE="$env_file_arg"
-      ENV_FILE="$UNIT_TEST_ROOT/$env_file_arg"
-    fi
-  elif [ -f "$UNIT_TEST_ROOT/container.env" ]; then
+  if [ -f "$UNIT_TEST_ROOT/container.env" ]; then
     COMPOSE_ENV_FILE="container.env"
     ENV_FILE="$UNIT_TEST_ROOT/container.env"
   else
-    echo "Error: no --env-file and container.env not found at $UNIT_TEST_ROOT/container.env" >&2
+    echo "Error: container.env not found at $UNIT_TEST_ROOT/container.env" >&2
     if declare -F print_usage &>/dev/null; then
       print_usage >&2
     fi
