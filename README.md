@@ -1,9 +1,8 @@
 # Framework for PostgreSQL Database Unit Testing
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[License: MIT](LICENSE)
 
-This project runs PostgreSQL unit tests based on **pgTAP** and generates code coverage using **Piggly**.
-Tests are executed in Docker, and you can run them in:
+This project runs PostgreSQL unit tests based on **pgTAP** and generates code coverage using **Piggly**. Tests are executed in Docker, and you can run them in:
 
 - `container` mode (against a local DB container)
 - `external` mode (against an existing DB)
@@ -20,31 +19,30 @@ The repository ships a **Gilded Rose demo** so you can run tests immediately. Th
 ### Run the demo
 
 1. Copy the environment file and set `LB_PRJ_LIB_PATH` to the absolute path of the `lib/` directory in your clone:
-
-   ```bash
+  ```bash
    cp container.env.example container.env
    echo "LB_PRJ_LIB_PATH=$(pwd)/lib" >> container.env
-   ```
-
+  ```
    The `echo` line works on Linux, macOS, and Git Bash when run from the repository root. On Windows, you can instead edit `container.env` and set `LB_PRJ_LIB_PATH` using the examples in `container.env.example`.
-
-2. Run tests with Piggly coverage:
-
-   ```bash
+2. Run all tests with Piggly coverage:
+  ```bash
    ./start.sh --mode=container --with-coverage
-   ```
-
+  ```
    Open `piggly/reports/index.html` after a successful run.
+
+![Piggly_coverage](<images/Piggly_coverage.png> "Piggly Coverage Report")
 
 ### Demo vs framework
 
-| Demo (Gilded Rose) | Framework (reusable) |
-|--------------------|----------------------|
-| `boikovsa/gildedrose-db:p104.0` database image | `start.sh`, `scripts/`, Docker Compose files |
-| `lab.update_quality()` function under test | `source/functions/` layout and pgTAP runners |
-| 3 sample tests in `source/functions/lab/update_quality/` | `RULES.md` test authoring conventions |
-| `u_lab` helper schema in `lib/` | Liquibase project in `lib/` for test helpers |
+
+| Demo (Gilded Rose)                                                                          | Framework (reusable)                                                          |
+| ------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| `boikovsa/gildedrose-db:p104.0` database image                                              | `start.sh`, `scripts/`, Docker Compose files                                  |
+| `lab.update_quality()` function under test                                                  | `source/functions/` layout and pgTAP runners                                  |
+| 3 sample tests in `source/functions/lab/update_quality/`                                    | `RULES.md` test authoring conventions                                         |
+| `u_lab` helper schema in `lib/`                                                             | Liquibase project in `lib/` for test helpers                                  |
 | Piggly trace filter `-s '/lab.update_quality*/'` in `source/run_all_tests_with_coverage.sh` | Configurable trace spec (see [Piggly coverage scope](#piggly-coverage-scope)) |
+
 
 ### Adapt for your project
 
@@ -55,7 +53,8 @@ The repository ships a **Gilded Rose demo** so you can run tests immediately. Th
 5. Set the Piggly trace filter to match your functions under test (see [Piggly coverage scope](#piggly-coverage-scope)).
 
 ## Architecture
-![Logical_diagram](<images/Logical_diagram.svg> "Logical diagram for the Framework")
+![Logical_diagram](<images/Logical_diagram.svg> "Logical diagram for working the Framework")
+
 
 ### Catalogs Structure
 
@@ -94,27 +93,31 @@ Copy `container.env.example` or `external.env.example` and fill in the required 
 
 **Container mode** (`container.env`):
 
-| Variable | Required | Description |
-|----------|----------|-------------|
-| `DB_NAME` | yes | PostgreSQL database name |
-| `DB_USER` | yes | PostgreSQL user |
-| `DB_PASSWORD` | yes | PostgreSQL password |
-| `LB_PRJ_LIB_PATH` | yes | Absolute host path to the `lib/` directory (Liquibase bind mount) |
-| `LB_PRJ_LIB_TARGET` | yes | Container mount target for `lib/` (default: `/liquibase/projects/lib`) |
-| `UPDATE_PROJECT_VARS` | yes | Comma-separated list of `LB_PRJ_*_PATH` variables to apply (e.g. `LB_PRJ_LIB_PATH`) |
+
+| Variable              | Required | Description                                                                         |
+| --------------------- | -------- | ----------------------------------------------------------------------------------- |
+| `DB_NAME`             | yes      | PostgreSQL database name                                                            |
+| `DB_USER`             | yes      | PostgreSQL user                                                                     |
+| `DB_PASSWORD`         | yes      | PostgreSQL password                                                                 |
+| `LB_PRJ_LIB_PATH`     | yes      | Absolute host path to the `lib/` directory (Liquibase bind mount)                   |
+| `LB_PRJ_LIB_TARGET`   | yes      | Container mount target for `lib/` (default: `/liquibase/projects/lib`)              |
+| `UPDATE_PROJECT_VARS` | yes      | Comma-separated list of `LB_PRJ_*_PATH` variables to apply (e.g. `LB_PRJ_LIB_PATH`) |
+
 
 **External mode** (`external.env`):
 
-| Variable | Required | Description |
-|----------|----------|-------------|
-| `DB_HOST` | yes | PostgreSQL host |
-| `DB_PORT` | yes | PostgreSQL port |
-| `DB_NAME` | yes | PostgreSQL database name |
-| `DB_USER` | yes | PostgreSQL user |
-| `DB_PASSWORD` | yes | PostgreSQL password |
-| `LB_PRJ_LIB_PATH` | yes | Absolute host path to the `lib/` directory (Liquibase bind mount) |
-| `LB_PRJ_LIB_TARGET` | yes | Container mount target for `lib/` (default: `/liquibase/projects/lib`) |
-| `UPDATE_PROJECT_VARS` | yes | Comma-separated list of `LB_PRJ_*_PATH` variables to apply (e.g. `LB_PRJ_LIB_PATH`) |
+
+| Variable              | Required | Description                                                                         |
+| --------------------- | -------- | ----------------------------------------------------------------------------------- |
+| `DB_HOST`             | yes      | PostgreSQL host                                                                     |
+| `DB_PORT`             | yes      | PostgreSQL port                                                                     |
+| `DB_NAME`             | yes      | PostgreSQL database name                                                            |
+| `DB_USER`             | yes      | PostgreSQL user                                                                     |
+| `DB_PASSWORD`         | yes      | PostgreSQL password                                                                 |
+| `LB_PRJ_LIB_PATH`     | yes      | Absolute host path to the `lib/` directory (Liquibase bind mount)                   |
+| `LB_PRJ_LIB_TARGET`   | yes      | Container mount target for `lib/` (default: `/liquibase/projects/lib`)              |
+| `UPDATE_PROJECT_VARS` | yes      | Comma-separated list of `LB_PRJ_*_PATH` variables to apply (e.g. `LB_PRJ_LIB_PATH`) |
+
 
 See [Cross-platform paths](#cross-platform-paths) for platform-specific `LB_PRJ_LIB_PATH` examples.
 
@@ -128,36 +131,28 @@ See [Cross-platform paths](#cross-platform-paths) for platform-specific `LB_PRJ_
 
 Liquibase bind-mounts the `lib/` folder into the update container. Set `LB_PRJ_LIB_PATH` to the **absolute host path** of the `lib/` directory. The shared library in `scripts/lib/` normalizes Git Bash and Windows paths before Docker Compose runs.
 
-| Platform | Example `LB_PRJ_LIB_PATH` |
-|----------|---------------------------|
-| Linux/macOS (from repo root) | `$(pwd)/lib` or `/home/you/postgres-pgtap-test-framework/lib` |
-| Windows (Git Bash) | `d/GitHub/postgres-pgtap-test-framework/lib` |
-| Windows (path with drive letter) | `D:/GitHub/postgres-pgtap-test-framework/lib` |
+
+| Platform                         | Example `LB_PRJ_LIB_PATH`                                     |
+| -------------------------------- | ------------------------------------------------------------- |
+| Linux/macOS (from repo root)     | `$(pwd)/lib` or `/home/you/postgres-pgtap-test-framework/lib` |
+| Windows (Git Bash)               | `d/GitHub/postgres-pgtap-test-framework/lib`                  |
+| Windows (path with drive letter) | `D:/GitHub/postgres-pgtap-test-framework/lib`                 |
+
 
 ## Docker Images
 
-| Image | Purpose | Source |
-|-------|---------|--------|
-| `boikovsa/postgres-pgtap-test-runner` | Test runner (pg_prove, Piggly) | Pull from Docker Hub or build locally |
+
+| Image                           | Purpose                                   | Source     |
+| ------------------------------- | ----------------------------------------- | ---------- |
+| `boikovsa/nsd-unit-test:1.0.7`  | Test runner (pg_prove, Piggly)            | Docker Hub |
 | `boikovsa/gildedrose-db:p104.0` | Demo PostgreSQL database (container mode) | Docker Hub |
-| `liquibase/liquibase:4.30` | Applies `lib/` changesets | Docker Hub |
+| `liquibase/liquibase:4.30`      | Applies `lib/` changesets                 | Docker Hub |
 
-Build the test runner locally (Docker Compose also builds it automatically when missing):
 
-```bash
-docker build -t boikovsa/postgres-pgtap-test-runner:latest -f docker/Dockerfile .
-```
-
-Or let Compose build on first run:
+Pull the test runner image (Docker Compose pulls it automatically when missing):
 
 ```bash
-docker compose -f docker-compose_container.yml build unit-test-source
-```
-
-Publish (maintainers):
-
-```bash
-docker push boikovsa/postgres-pgtap-test-runner:latest
+docker pull boikovsa/nsd-unit-test:1.0.7
 ```
 
 ## Unified Launcher (Recommended)
@@ -174,6 +169,12 @@ Options:
 - `--with-coverage` — run tests with coverage output in Piggly; not used together with `--unit-tests`
 - `--unit-tests=LIST` — comma-separated paths relative to `source/functions/`; if omitted, all `*.sql` files are executed; not used together with `--with-coverage`
 - `--help`, `-h` — show help message
+
+Run all the demo tests:
+
+```bash
+./start.sh --mode=container 
+```
 
 Run one demo test:
 
@@ -226,7 +227,7 @@ When `unit-test-db` is running, PostgreSQL is exposed on host port `5435`:
 
 ### Piggly coverage scope
 
-Coverage mode uses Piggly `trace`, `untrace`, and `report` with a `-s` filter that selects which procedures to instrument. In the demo, `source/run_all_tests_with_coverage.sh` hardcodes the Gilded Rose function:
+Coverage mode uses Piggly `trace`, `untrace`, and `report` with a `-s` or `-r` filters that selects (or rejects) which procedures to instrument. In the demo, `source/run_all_tests_with_coverage.sh` hardcodes the Gilded Rose function:
 
 ```bash
 -s '/lab.update_quality*/'

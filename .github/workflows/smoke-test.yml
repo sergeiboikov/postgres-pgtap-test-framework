@@ -13,9 +13,6 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Build test runner image
-        run: docker build -t boikovsa/postgres-pgtap-test-runner:latest -f docker/Dockerfile .
-
       - name: Prepare container env
         run: |
           cp container.env.example container.env

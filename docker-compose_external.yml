@@ -20,10 +20,7 @@ services:
 
   unit-test-source:
     container_name: unit-test-source
-    build:
-      context: .
-      dockerfile: docker/Dockerfile
-    image: boikovsa/postgres-pgtap-test-runner:latest
+    image: boikovsa/nsd-unit-test:1.0.7
     environment:
       PG_HOST: ${DB_HOST}
       PG_PORT: ${DB_PORT}

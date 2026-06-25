@@ -38,10 +38,7 @@ services:
 
   unit-test-source:
     container_name: unit-test-source
-    build:
-      context: .
-      dockerfile: docker/Dockerfile
-    image: boikovsa/postgres-pgtap-test-runner:latest
+    image: boikovsa/nsd-unit-test:1.0.7
     depends_on:
       unit-test-liquibase:
         condition: service_completed_successfully
