@@ -7,11 +7,9 @@
 logs/*
 *.log
 
-# Docker
-.dockerignore
-
 # IDE
-.vscode\
+.vscode/
+.DS_Store
 *~
 
 *.code-workspace
@@ -20,3 +18,6 @@ container.env
 external.env
 *.gem
 .gitlab_worktrees/
+
+# Cache
+__pycache__/

@@ -1,0 +1,29 @@
+name: Smoke Test
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  container-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build test runner image
+        run: docker build -t boikovsa/postgres-pgtap-test-runner:latest -f docker/Dockerfile .
+
+      - name: Prepare container env
+        run: |
+          cp container.env.example container.env
+          repo_root="$(pwd)"
+          echo "LB_PRJ_LIB_PATH=${repo_root}/lib" >> container.env
+
+      - name: Run container mode tests with coverage
+        run: ./start.sh --mode=container --with-coverage
+
+      - name: Verify coverage report
+        run: test -f piggly/reports/index.html

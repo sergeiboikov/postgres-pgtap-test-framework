@@ -1,0 +1,100 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "agentic_loop_state.schema.json",
+  "title": "Agentic Loop State",
+  "description": "Durable state for pgTAP unit test orchestration with hybrid debug loop",
+  "type": "object",
+  "required": [
+    "current_step",
+    "procedures",
+    "current_procedure_index",
+    "iteration",
+    "max_iterations"
+  ],
+  "properties": {
+    "current_step": {
+      "type": "string",
+      "enum": ["INIT", "PLAN", "CREATE", "DEBUG", "COMPLETED"]
+    },
+    "procedures": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["procedure_name", "scenarios"],
+        "properties": {
+          "procedure_name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "scenarios": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["test_file", "status"],
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "description": {
+                  "type": "string"
+                },
+                "test_file": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": ["pending", "created", "not_created", "pass", "fail", "needs_manual_review"]
+                }
+              },
+              "additionalProperties": false
+            }
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "current_procedure_index": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "iteration": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "max_iterations": {
+      "type": "integer",
+      "minimum": 1,
+      "default": 5
+    },
+    "iteration_history": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["iteration", "procedure_name"],
+        "properties": {
+          "iteration": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "procedure_name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "changes_made": {
+            "type": "string"
+          },
+          "result": {
+            "type": "string"
+          },
+          "timestamp": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
+      }
+    }
+  },
+  "additionalProperties": true
+}

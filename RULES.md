@@ -8,12 +8,12 @@
 5. When preparing data, unit tests must account for existing data. Do not create data if it already exists.
 6. Data preparation code must be atomic and reusable. To do this, we create/use helper functions from the `lib` folder.
 7. Data preparation must be performed only with SQL commands. Do not load data from CSV, JSON, etc.
-8. Unit test names must follow the template `test__{short_test_annotation}.sql`. The short annotation must follow the format `when_{condition}_then_{result}.sql`. Example test name: `test_when_update_quality_for_aged_brie_then_quality_increases.sql`
+8. Unit test names must follow the template `test__{short_test_annotation}.sql`. The short annotation must follow the format `when_{condition}_then_{result}.sql`. Example test name: `test__when_update_quality_for_aged_brie_then_quality_increases.sql`
 9. If there is no explicit test scenario, write what the unit test validates in the unit test `description`.
 10. For each function/procedure, create a folder named after the function and place unit tests for that function inside it.
 11. Create a separate unit test file for each function test scenario.
 
-    **Example:** `update_quality\test_when_update_quality_for_aged_brie_then_quality_increases.sql`, `update_quality\test_when_update_quality_for_any_item_then_quality_never_exceeds_50.sql`.
+    **Example:** `update_quality/test__when_update_quality_for_aged_brie_then_quality_increases.sql`, `update_quality/test__when_update_quality_for_any_item_then_quality_never_exceeds_50.sql`.
 
 12. A unit test structure must include the following required elements:
     - `begin` - start of the transaction for isolation;
