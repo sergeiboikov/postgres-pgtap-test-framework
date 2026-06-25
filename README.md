@@ -53,6 +53,7 @@ The repository ships a **Gilded Rose demo** so you can run tests immediately. Th
 5. Set the Piggly trace filter to match your functions under test (see [Piggly coverage scope](#piggly-coverage-scope)).
 
 ## Architecture
+![Logical_diagram](<images/Logical_diagram.svg> "Logical diagram for the Framework")
 
 ![Logical_diagram](<images/Logical_diagram.svg> "Logical diagram for working the framework")
 
@@ -60,6 +61,8 @@ The repository ships a **Gilded Rose demo** so you can run tests immediately. Th
 
 ```text
 ROOT/
+├── docker/
+│   ├── Dockerfile                                  # Test runner image (pg_prove, Piggly)
 ├── lib/                                            # Liquibase project with helper functions for tests
 ├── logs/                                           # Test execution logs
 ├── piggly/
@@ -253,4 +256,3 @@ docker run \
 - **DB container not healthy:** check `docker logs unit-test-db`; ensure port `5435` is free.
 - **Liquibase bind mount failed:** verify `LB_PRJ_LIB_PATH` points to the `lib/` directory on the host.
 - **No tests found:** confirm SQL files live under `source/functions/<schema>/<function>/`.
-
