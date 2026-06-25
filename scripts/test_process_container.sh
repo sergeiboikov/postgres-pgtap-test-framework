@@ -66,7 +66,15 @@ project_env_parse_list UPDATE_PROJECT_VARS update_prj_vars
 selected_project_dirs=()
 project_env_collect_targets update_prj_vars selected_project_dirs UPDATE_PROJECT_VARS
 
-mkdir -p logs
+mkdir -p "$UNIT_TEST_ROOT/logs"
+chmod a+rwx "$UNIT_TEST_ROOT/logs"
+if [ "$with_coverage" = true ]; then
+  mkdir -p \
+    "$UNIT_TEST_ROOT/piggly/cache" \
+    "$UNIT_TEST_ROOT/piggly/reports" \
+    "$UNIT_TEST_ROOT/piggly/sonar"
+  chmod -R a+rwx "$UNIT_TEST_ROOT/piggly"
+fi
 export LOG_FILE="/liquibase/logs/update_db_log.txt"
 
 echo "Start test process (container mode)..."
