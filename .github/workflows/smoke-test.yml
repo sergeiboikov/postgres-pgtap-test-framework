@@ -20,7 +20,7 @@ jobs:
         run: |
           cp container.env.example container.env
           repo_root="$(pwd)"
-          echo "LB_PRJ_LIB_PATH=${repo_root#/}/lib" >> container.env
+          echo "LB_PRJ_LIB_PATH=${repo_root}/lib" >> container.env
 
       - name: Run container mode tests with coverage
         run: ./start.sh --mode=container --with-coverage
