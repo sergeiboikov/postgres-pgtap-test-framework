@@ -53,9 +53,8 @@ The repository ships a **Gilded Rose demo** so you can run tests immediately. Th
 5. Set the Piggly trace filter to match your functions under test (see [Piggly coverage scope](#piggly-coverage-scope)).
 
 ## Architecture
-![Logical_diagram](<images/Logical_diagram.svg> "Logical diagram for the Framework")
+![Logical_diagram](<images/Logical_diagram.svg> "Logical diagram for working the Framework")
 
-![Logical_diagram](<images/Logical_diagram.svg> "Logical diagram for working the framework")
 
 ### Catalogs Structure
 
