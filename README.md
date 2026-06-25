@@ -61,8 +61,6 @@ The repository ships a **Gilded Rose demo** so you can run tests immediately. Th
 
 ```text
 ROOT/
-├── docker/
-│   ├── Dockerfile                                  # Test runner image (pg_prove, Piggly)
 ├── lib/                                            # Liquibase project with helper functions for tests
 ├── logs/                                           # Test execution logs
 ├── piggly/
@@ -138,26 +136,14 @@ Liquibase bind-mounts the `lib/` folder into the update container. Set `LB_PRJ_L
 
 | Image | Purpose | Source |
 |-------|---------|--------|
-| `boikovsa/postgres-pgtap-test-runner` | Test runner (pg_prove, Piggly) | Pull from Docker Hub or build locally |
+| `boikovsa/nsd-unit-test:1.0.7` | Test runner (pg_prove, Piggly) | Docker Hub |
 | `boikovsa/gildedrose-db:p104.0` | Demo PostgreSQL database (container mode) | Docker Hub |
 | `liquibase/liquibase:4.30` | Applies `lib/` changesets | Docker Hub |
 
-Build the test runner locally (Docker Compose also builds it automatically when missing):
+Pull the test runner image (Docker Compose pulls it automatically when missing):
 
 ```bash
-docker build -t boikovsa/postgres-pgtap-test-runner:latest -f docker/Dockerfile .
-```
-
-Or let Compose build on first run:
-
-```bash
-docker compose -f docker-compose_container.yml build unit-test-source
-```
-
-Publish (maintainers):
-
-```bash
-docker push boikovsa/postgres-pgtap-test-runner:latest
+docker pull boikovsa/nsd-unit-test:1.0.7
 ```
 
 ## Unified Launcher (Recommended)
