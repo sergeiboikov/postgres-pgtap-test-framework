@@ -1,0 +1,5 @@
+.git
+.agents
+logs/
+*.env
+__pycache__/

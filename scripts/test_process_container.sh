@@ -19,11 +19,12 @@ source "$SCRIPT_DIR/lib/container_compose.sh"
 print_usage() {
   cat <<'EOF'
 Usage:
-  ./test_process_container.sh [--with-coverage] [--unit-tests=test1.sql,test2.sql] [--help]
+  ./test_process_container.sh [--with-coverage] [--unit-tests=PATH,...] [--help]
 
 Options:
   --with-coverage   Run tests with coverage inside container mode. Not used together with --unit-tests.
-  --unit-tests=LIST Comma-separated list of unit test files to run. Not used together with --with-coverage.
+  --unit-tests=LIST Comma-separated paths relative to source/functions/. Not used together with --with-coverage.
+                    Example: lab/update_quality/test__when_update_quality_for_aged_brie_then_quality_increases.sql
   --help, -h        Show this help message.
 EOF
 }
@@ -50,6 +51,12 @@ for arg in "$@"; do
   esac
 done
 
+if [ -n "$unit_tests" ] && [ "$with_coverage" = true ]; then
+  echo "--unit-tests is not used together with --with-coverage" >&2
+  print_usage >&2
+  exit 1
+fi
+
 container_init_paths
 container_resolve_env_file
 container_load_env
@@ -59,26 +66,7 @@ project_env_parse_list UPDATE_PROJECT_VARS update_prj_vars
 selected_project_dirs=()
 project_env_collect_targets update_prj_vars selected_project_dirs UPDATE_PROJECT_VARS
 
-# Create logs directory if doesn't exist
-if [ -n "${LOG_DIR:-}" ]; then
-  if [[ "$LOG_DIR" == /* ]]; then
-    # Unix absolute path (Linux/Mac)
-    LOG_DIR_ABS="$LOG_DIR"
-    mkdir -p "$LOG_DIR_ABS"
-  elif [[ "$LOG_DIR" =~ ^[a-zA-Z]:[/\\] ]]; then
-    # Windows absolute path (e.g., c:/path or c:\path)
-    cmd.exe //c "mkdir ${LOG_DIR//\//\\} 2>nul || ver >nul"
-  elif [[ "$LOG_DIR" =~ ^[a-zA-Z]/ ]]; then
-    # Git Bash Windows path (e.g., c/_NSD/GIT/...)
-    WIN_PATH="${LOG_DIR:0:1}:${LOG_DIR:1}"
-    cmd.exe //c "mkdir ${WIN_PATH//\//\\} 2>nul || ver >nul"
-  else
-    # Relative path
-    mkdir -p "$LOG_DIR"
-  fi
-else
-  mkdir -p logs
-fi
+mkdir -p logs
 export LOG_FILE="/liquibase/logs/update_db_log.txt"
 
 echo "Start test process (container mode)..."

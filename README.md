@@ -10,9 +10,6 @@ Tests are executed in Docker, and you can run them in:
 
 The repository ships a **Gilded Rose demo** so you can run tests immediately. The framework itself (`start.sh`, `scripts/`, `lib/`, `source/`, Piggly) is reusable for your own schema and tests.
 
-## Architecture
-![Logical_diagram](<images/Logical_diagram.svg> "Logical diagramm for the Framework")
-
 ## Quick Start (Container Mode)
 
 ### Prerequisites
@@ -22,11 +19,14 @@ The repository ships a **Gilded Rose demo** so you can run tests immediately. Th
 
 ### Run the demo
 
-1. Copy the environment file:
+1. Copy the environment file and set `LB_PRJ_LIB_PATH` to the absolute path of the `lib/` directory in your clone:
 
    ```bash
    cp container.env.example container.env
+   echo "LB_PRJ_LIB_PATH=$(pwd)/lib" >> container.env
    ```
+
+   The `echo` line works on Linux, macOS, and Git Bash when run from the repository root. On Windows, you can instead edit `container.env` and set `LB_PRJ_LIB_PATH` using the examples in `container.env.example`.
 
 2. Run tests with Piggly coverage:
 
@@ -44,6 +44,7 @@ The repository ships a **Gilded Rose demo** so you can run tests immediately. Th
 | `lab.update_quality()` function under test | `source/functions/` layout and pgTAP runners |
 | 3 sample tests in `source/functions/lab/update_quality/` | `RULES.md` test authoring conventions |
 | `u_lab` helper schema in `lib/` | Liquibase project in `lib/` for test helpers |
+| Piggly trace filter `-s '/lab.update_quality*/'` in `source/run_all_tests_with_coverage.sh` | Configurable trace spec (see [Piggly coverage scope](#piggly-coverage-scope)) |
 
 ### Adapt for your project
 
@@ -51,8 +52,10 @@ The repository ships a **Gilded Rose demo** so you can run tests immediately. Th
 2. Replace or extend the demo DB image in `docker-compose_container.yml` (container mode).
 3. Add helper functions under `lib/functions/` and register them in `lib/changes.xml`.
 4. Add tests under `source/functions/<schema>/<function_name>/`.
+5. Set the Piggly trace filter to match your functions under test (see [Piggly coverage scope](#piggly-coverage-scope)).
 
 ## Architecture
+![Logical_diagram](<images/Logical_diagram.svg> "Logical diagram for the Framework")
 
 ### Catalogs Structure
 
@@ -99,7 +102,6 @@ Copy `container.env.example` or `external.env.example` and fill in the required 
 | `LB_PRJ_LIB_PATH` | yes | Absolute host path to the `lib/` directory (Liquibase bind mount) |
 | `LB_PRJ_LIB_TARGET` | yes | Container mount target for `lib/` (default: `/liquibase/projects/lib`) |
 | `UPDATE_PROJECT_VARS` | yes | Comma-separated list of `LB_PRJ_*_PATH` variables to apply (e.g. `LB_PRJ_LIB_PATH`) |
-| `LOG_DIR` | no | Host path for log output; defaults to `logs/` when unset |
 
 **External mode** (`external.env`):
 
@@ -114,7 +116,7 @@ Copy `container.env.example` or `external.env.example` and fill in the required 
 | `LB_PRJ_LIB_TARGET` | yes | Container mount target for `lib/` (default: `/liquibase/projects/lib`) |
 | `UPDATE_PROJECT_VARS` | yes | Comma-separated list of `LB_PRJ_*_PATH` variables to apply (e.g. `LB_PRJ_LIB_PATH`) |
 
-On Windows with Git Bash, use an absolute path for `LB_PRJ_LIB_PATH` (e.g. `d/GitHub/postgres-pgtap-test-framework/lib` or `D:/GitHub/postgres-pgtap-test-framework/lib`). See [Cross-platform paths](#cross-platform-paths) for details.
+See [Cross-platform paths](#cross-platform-paths) for platform-specific `LB_PRJ_LIB_PATH` examples.
 
 ## Requirements
 
@@ -125,6 +127,12 @@ On Windows with Git Bash, use an absolute path for `LB_PRJ_LIB_PATH` (e.g. `d/Gi
 ## Cross-platform paths
 
 Liquibase bind-mounts the `lib/` folder into the update container. Set `LB_PRJ_LIB_PATH` to the **absolute host path** of the `lib/` directory. The shared library in `scripts/lib/` normalizes Git Bash and Windows paths before Docker Compose runs.
+
+| Platform | Example `LB_PRJ_LIB_PATH` |
+|----------|---------------------------|
+| Linux/macOS (from repo root) | `$(pwd)/lib` or `/home/you/postgres-pgtap-test-framework/lib` |
+| Windows (Git Bash) | `d/GitHub/postgres-pgtap-test-framework/lib` |
+| Windows (path with drive letter) | `D:/GitHub/postgres-pgtap-test-framework/lib` |
 
 ## Docker Images
 
@@ -157,14 +165,29 @@ docker push boikovsa/postgres-pgtap-test-runner:latest
 Use `start.sh` as the single entrypoint:
 
 ```bash
-./start.sh --mode=container|external [--with-coverage]
+./start.sh --mode=container|external [--with-coverage] [--unit-tests=PATH,...]
 ```
 
 Options:
 
-- `--mode=external|container` (required) - run tests against external database or database in container
-- `--with-coverage` - run tests with coverage output in Piggly
-- `--help`
+- `--mode=container|external` (required) — run tests against a database in container or an external database
+- `--with-coverage` — run tests with coverage output in Piggly; not used together with `--unit-tests`
+- `--unit-tests=LIST` — comma-separated paths relative to `source/functions/`; if omitted, all `*.sql` files are executed; not used together with `--with-coverage`
+- `--help`, `-h` — show help message
+
+Run one demo test:
+
+```bash
+./start.sh --mode=container \
+  --unit-tests=lab/update_quality/test__when_update_quality_for_aged_brie_then_quality_increases.sql
+```
+
+Run multiple tests (comma-separated, no spaces):
+
+```bash
+./start.sh --mode=container \
+  --unit-tests=lab/update_quality/test__when_update_quality_for_aged_brie_then_quality_increases.sql,lab/update_quality/test__when_update_quality_for_any_item_then_quality_never_negative.sql
+```
 
 ## Container Database Mode
 
@@ -200,6 +223,16 @@ When `unit-test-db` is running, PostgreSQL is exposed on host port `5435`:
 1. wait until PostgreSQL is ready
 2. run pgTAP tests using `pg_prove`
 3. generate Piggly report and `piggly/sonar/coverage.xml` (coverage mode only)
+
+### Piggly coverage scope
+
+Coverage mode uses Piggly `trace`, `untrace`, and `report` with a `-s` filter that selects which procedures to instrument. In the demo, `source/run_all_tests_with_coverage.sh` hardcodes the Gilded Rose function:
+
+```bash
+-s '/lab.update_quality*/'
+```
+
+Delete this filter for instrumenting all the database procedures, or define your scope in the filter.
 
 ## SonarQube Integration
 

@@ -4,13 +4,15 @@ set -euo pipefail
 print_usage() {
   cat <<'EOF'
 Usage:
-  ./start.sh --mode=container|external [--with-coverage] [--unit-tests=test1.sql,test2.sql]
+  ./start.sh --mode=container|external [--with-coverage] [--unit-tests=PATH,...]
   ./start.sh --help
 
 Options:
   --mode=container|external   Test execution mode (required).
   --with-coverage             Run tests with coverage. Not used together with --unit-tests.
-  --unit-tests=LIST           Comma-separated list of unit test files to run. If not specified, all *.sql files are executed. Not used together with --with-coverage.
+  --unit-tests=LIST           Comma-separated paths relative to source/functions/. If omitted, all *.sql files are executed. Not used together with --with-coverage.
+                              Example: lab/update_quality/test__when_update_quality_for_aged_brie_then_quality_increases.sql
+                              Multiple: lab/update_quality/test__when_update_quality_for_aged_brie_then_quality_increases.sql,lab/update_quality/test__when_update_quality_for_any_item_then_quality_never_negative.sql
   --help, -h                  Show this help message.
 EOF
 }

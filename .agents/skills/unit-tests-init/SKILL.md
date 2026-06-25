@@ -61,11 +61,8 @@ Return the result in this format:
 ```json
 {
   "procedures": [
-     "i_br_check/check_br",
-     "i_br_check/check_acc__sv_bank_acc",
-     "i_br_check/check_prior_br_bank_currency",
-     "i_br_check/check_prior_br_bank_rouble",
-     "i_br_check/exec_check_br"
+     "lab/update_quality",
+     ...
   ]
 }
 ```

@@ -134,21 +134,9 @@ project_env_absolutize_path_vars() {
   done
 }
 
-project_env_is_host_absolute_path() {
-  local input_path="$1"
-  [[ "$input_path" =~ ^[A-Za-z]/ ]] || [[ "$input_path" =~ ^[A-Za-z]:[/\\] ]]
-}
-
-# Normalizes paths used in docker-compose_container.yml bind mounts (all LB_PRJ_*_PATH, LOG_DIR, UNIT_TEST_PATH).
+# Normalizes paths used in docker-compose bind mounts (all LB_PRJ_*_PATH variables).
 project_env_absolutize_container_bind_paths() {
   local var_name
-
-  if [ -n "${UNIT_TEST_PATH:-}" ] && project_env_is_host_absolute_path "$UNIT_TEST_PATH"; then
-    project_env_absolutize_path_var UNIT_TEST_PATH
-  fi
-  if [ -n "${LOG_DIR:-}" ] && project_env_is_host_absolute_path "$LOG_DIR"; then
-    project_env_absolutize_path_var LOG_DIR
-  fi
 
   while IFS= read -r var_name; do
     if [ -n "$var_name" ]; then

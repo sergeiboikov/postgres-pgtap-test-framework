@@ -15,7 +15,7 @@ Use this skill when you need to:
 
 ## Rules
 
-- When running pgTAP unit tests, follow the instructions in the [`Running unit tests`](README.md) section
+- When running pgTAP unit tests, follow the instructions in the [`How Tests Run`](README.md) section
 - Launch script: [`start.sh`](start.sh)
 - Before running the script, always run this command from the repository root:
 ```bash

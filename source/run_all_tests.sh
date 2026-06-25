@@ -18,7 +18,7 @@ until pg_isready -h $PG_HOST -p $PG_PORT -d $PG_NAME -U $PG_USER; do
   sleep 1
 done
 
-# Запуск pgtap тестов
+# Run pgtap unit tests
 echo "Running all pgTAP unit-tests..."
 trace_file="${LOG_ROOT}/trace.txt"
 > "$trace_file"
@@ -35,14 +35,8 @@ if [ -n "$UNIT_TESTS" ]; then
   for test do
     test_path="${SOURCE_ROOT}/functions/$test"
     if [ -f "$test_path" ]; then
-      if [ -n "$PG_SESSION_ROLE" ]; then
-        if ! env PGOPTIONS="-c role=$PG_SESSION_ROLE" pg_prove -h "$PG_HOST" -p "$PG_PORT" -d "$PG_NAME" -U "$PG_USER" -f "$test_path" >> "$trace_file" 2>&1; then
-          failed=1
-        fi
-      else
-        if ! pg_prove -h "$PG_HOST" -p "$PG_PORT" -d "$PG_NAME" -U "$PG_USER" -f "$test_path" >> "$trace_file" 2>&1; then
-          failed=1
-        fi
+      if ! pg_prove -h "$PG_HOST" -p "$PG_PORT" -d "$PG_NAME" -U "$PG_USER" -f "$test_path" >> "$trace_file" 2>&1; then
+        failed=1
       fi
     else
       echo "Warning: Test file not found: $test_path" >> "$trace_file"
@@ -52,14 +46,8 @@ if [ -n "$UNIT_TESTS" ]; then
 else
   # Run all *.sql files
   while IFS= read -r dir; do
-    if [ -n "$PG_SESSION_ROLE" ]; then
-      if ! find "$dir" -name "*.sql" -type f -exec env PGOPTIONS="-c role=$PG_SESSION_ROLE" pg_prove -h "$PG_HOST" -p "$PG_PORT" -d "$PG_NAME" -U "$PG_USER" -f {} + >> "$trace_file" 2>&1; then
-        failed=1
-      fi
-    else
-      if ! find "$dir" -name "*.sql" -type f -exec pg_prove -h "$PG_HOST" -p "$PG_PORT" -d "$PG_NAME" -U "$PG_USER" -f {} + >> "$trace_file" 2>&1; then
-        failed=1
-      fi
+    if ! find "$dir" -name "*.sql" -type f -exec pg_prove -h "$PG_HOST" -p "$PG_PORT" -d "$PG_NAME" -U "$PG_USER" -f {} + >> "$trace_file" 2>&1; then
+      failed=1
     fi
   done < <(find "${SOURCE_ROOT}/functions" -maxdepth 1 -type d ! -path "${SOURCE_ROOT}/functions")
 fi

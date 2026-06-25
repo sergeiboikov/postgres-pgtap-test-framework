@@ -15,7 +15,6 @@ mkdir -p "$(dirname "$LOG_FILE")"
 : > "$LOG_FILE"
 
 for project_dir in "$@"; do
-    echo "${JAVA_OPTS:-}"
     echo "=== Liquibase update: $project_dir ===" | tee -a "$LOG_FILE"
     (
       cd "$project_dir"
