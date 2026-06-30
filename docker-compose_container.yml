@@ -48,6 +48,7 @@ services:
       PG_PORT: 5432
       PG_NAME: ${DB_NAME}
       PG_USER: ${DB_USER}
+      PIGGLY_FILTER_OBJECTS: ${PIGGLY_FILTER_OBJECTS:-}
     volumes:
       - ./source:/source
       - ./logs:/logs

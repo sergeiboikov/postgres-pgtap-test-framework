@@ -84,7 +84,7 @@ container_wait_db_healthy
 liquibase_args=("${selected_project_dirs[@]}")
 container_compose run --rm --no-deps unit-test-liquibase "${liquibase_args[@]}"
 if [ "$with_coverage" = true ]; then
-  container_compose run --rm --no-deps unit-test-source sh "../source/run_all_tests_with_coverage.sh"
+  container_compose run --rm --no-deps unit-test-source bash "../source/run_all_tests_with_coverage.sh"
 else
   test_args=()
   if [ -n "$unit_tests" ]; then
