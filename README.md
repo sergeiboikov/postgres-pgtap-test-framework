@@ -41,7 +41,7 @@ The repository ships a **Gilded Rose demo** so you can run tests immediately. Th
 | `lab.update_quality()` function under test                                                  | `source/functions/` layout and pgTAP runners                                  |
 | 3 sample tests in `source/functions/lab/update_quality/`                                    | `RULES.md` test authoring conventions                                         |
 | `u_lab` helper schema in `lib/`                                                             | Liquibase project in `lib/` for test helpers                                  |
-| Piggly trace filter `-s '/lab.update_quality*/'` in `source/run_all_tests_with_coverage.sh` | Configurable trace spec (see [Piggly coverage scope](#piggly-coverage-scope)) |
+| `PIGGLY_FILTER_OBJECTS=-s '/lab.update_quality*/'` in `container.env` | Configurable trace spec (see [Piggly coverage scope](#piggly-coverage-scope)) |
 
 
 ### Adapt for your project
@@ -102,6 +102,7 @@ Copy `container.env.example` or `external.env.example` and fill in the required 
 | `LB_PRJ_LIB_PATH`     | yes      | Absolute host path to the `lib/` directory (Liquibase bind mount)                   |
 | `LB_PRJ_LIB_TARGET`   | yes      | Container mount target for `lib/` (default: `/liquibase/projects/lib`)              |
 | `UPDATE_PROJECT_VARS` | yes      | Comma-separated list of `LB_PRJ_*_PATH` variables to apply (e.g. `LB_PRJ_LIB_PATH`) |
+| `PIGGLY_FILTER_OBJECTS` | no     | Piggly `-s`/`-r` filters for coverage mode (empty: all procedures) |
 
 
 **External mode** (`external.env`):
@@ -117,6 +118,7 @@ Copy `container.env.example` or `external.env.example` and fill in the required 
 | `LB_PRJ_LIB_PATH`     | yes      | Absolute host path to the `lib/` directory (Liquibase bind mount)                   |
 | `LB_PRJ_LIB_TARGET`   | yes      | Container mount target for `lib/` (default: `/liquibase/projects/lib`)              |
 | `UPDATE_PROJECT_VARS` | yes      | Comma-separated list of `LB_PRJ_*_PATH` variables to apply (e.g. `LB_PRJ_LIB_PATH`) |
+| `PIGGLY_FILTER_OBJECTS` | no     | Piggly `-s`/`-r` filters for coverage mode (empty: all procedures) |
 
 
 See [Cross-platform paths](#cross-platform-paths) for platform-specific `LB_PRJ_LIB_PATH` examples.
@@ -227,13 +229,16 @@ When `unit-test-db` is running, PostgreSQL is exposed on host port `5435`:
 
 ### Piggly coverage scope
 
-Coverage mode uses Piggly `trace`, `untrace`, and `report` with a `-s` or `-r` filters that selects (or rejects) which procedures to instrument. In the demo, `source/run_all_tests_with_coverage.sh` hardcodes the Gilded Rose function:
+Coverage mode uses Piggly `trace`, `untrace`, and `report` with `-s` (select) or `-r` (reject) filters that control which procedures to instrument. Set `PIGGLY_FILTER_OBJECTS` in `container.env` or `external.env`:
 
 ```bash
--s '/lab.update_quality*/'
+PIGGLY_FILTER_OBJECTS="-s '/^e_schema1\./' \
+  -s '/^e_schema2\./' \
+  -s i_schema.procedure1 \
+  -s i_schema.procedure2"
 ```
 
-Delete this filter for instrumenting all the database procedures, or define your scope in the filter.
+The demo default instruments only the Gilded Rose function: `-s '/lab.update_quality*/'`. Leave `PIGGLY_FILTER_OBJECTS` as is to use that default, set it to an empty value to instrument all database procedures, or define your own filters as above.
 
 ## SonarQube Integration
 

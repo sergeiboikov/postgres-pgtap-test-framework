@@ -78,7 +78,7 @@ liquibase_args=("${selected_project_dirs[@]}")
 MSYS_NO_PATHCONV=1 MSYS2_ARG_CONV_EXCL='*' docker compose -f "$SCRIPT_DIR/../docker-compose_external.yml" run --rm --no-deps unit-test-liquibase "${liquibase_args[@]}"
 
 if [ "$with_coverage" = true ]; then
-  MSYS_NO_PATHCONV=1 MSYS2_ARG_CONV_EXCL='*' docker compose -f "$SCRIPT_DIR/../docker-compose_external.yml" run --rm --no-deps unit-test-source sh "../source/run_all_tests_with_coverage.sh"
+  MSYS_NO_PATHCONV=1 MSYS2_ARG_CONV_EXCL='*' docker compose -f "$SCRIPT_DIR/../docker-compose_external.yml" run --rm --no-deps unit-test-source bash "../source/run_all_tests_with_coverage.sh"
 else
   test_args=()
   if [ -n "$unit_tests" ]; then

@@ -27,6 +27,7 @@ services:
       PG_NAME: ${DB_NAME}
       PG_USER: ${DB_USER}
       PGPASSWORD: ${DB_PASSWORD}
+      PIGGLY_FILTER_OBJECTS: ${PIGGLY_FILTER_OBJECTS:-}
     volumes:
       - ./source:/source
       - ./logs:/logs
